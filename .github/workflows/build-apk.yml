@@ -1,0 +1,37 @@
+
+name: Build Snake Game APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ "main" ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extract project
+        run: |
+          unzip SnakeGameAndroid_OnlineBuild.zip -d extracted
+
+      - name: Build APK
+        run: |
+          cd extracted/SnakeGameAndroid
+          gradle --no-daemon assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: SnakeGame-APK
+          path: extracted/SnakeGameAndroid/app/build/outputs/apk/debug/*.apk
+          
